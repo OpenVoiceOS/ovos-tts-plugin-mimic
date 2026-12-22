@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.4.2a1](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/tree/0.4.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/compare/0.4.1a3...0.4.2a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#53](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/pull/53) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.1a3](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/tree/0.4.1a3) (2026-09-26)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/compare/0.4.1a1...0.4.1a3)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/compare/0.4.1a2...0.4.1a3)
+
+## [0.4.1a2](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/tree/0.4.1a2) (2026-09-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-mimic/compare/0.4.1a1...0.4.1a2)
 
 **Merged pull requests:**
 
