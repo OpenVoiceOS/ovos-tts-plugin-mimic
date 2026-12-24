@@ -52,7 +52,9 @@ The package comes from [forslund's repository](https://forslund.github.io/mycrof
 ## Build from source
 
 A build needs `git`, `make`, `gcc`, `pkg-config`, `automake`, `libtool` and the ALSA
-development files. The script also needs the ICU libraries.
+development files. The script `compile_mimic.sh` also needs the ICU development files
+(`libicu-dev` on Debian and Ubuntu). The `dependencies.sh` script of mimic1 also needs `wget`,
+`unzip` and `patch` when the PCRE2 development files are not installed.
 
 The script `compile_mimic.sh` in this repository builds Mimic 1.2.0.2 with ALSA audio.
 It clones the source into a `mimic/` directory below the current directory.
