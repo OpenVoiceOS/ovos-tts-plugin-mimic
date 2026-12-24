@@ -41,15 +41,19 @@ Pull requests also run `license_check.yml`, `locale_check.yml`, `opm-check.yml`,
 `pip_audit.yml`, `repo-health.yml`, `release-preview.yml` and `conventional-label.yml`.
 `docker.yml` runs on a pull request that changes `Dockerfile`, `.dockerignore`,
 `pyproject.toml` or the workflow.
+`locale_check.yml` reports in a comment if the built package holds the locale files.
+Missing files do not fail the check.
 
 ## Rules that a test or a workflow enforces
 
 - The package raises no `DeprecationWarning` from `find_premium_mimic` or from the
   `MimicPhonemesPlugin` constructor (`test/unittests/test_no_deprecated_helpers.py`).
 - `available_languages` holds `en-gb` and `en-us` (`test/unittests/test_mimic.py`).
-- Locale files are part of the built package (`locale_check.yml`).
 
 ## Releases
 
 A merged pull request to `dev` publishes an alpha (`release_workflow.yml`).
+A merge that changes only documentation publishes nothing. Documentation means the Markdown
+files in the root, and the Markdown files and images in `docs/`. `CHANGELOG.md` is not
+documentation.
 A push to `master` publishes a stable release (`publish_stable.yml`).

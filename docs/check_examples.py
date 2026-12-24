@@ -10,8 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEADERS = ["pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE",
            "nl-NL", "da-DK", "kab", "hi-IN", "bn-IN", "mwr"]
-# methods that the pages call and that the ovos-plugin-manager base classes define
-BASE_METHODS = {"utterance2arpa"}
 
 errors = []
 compared = []
@@ -70,7 +68,8 @@ default_voice = re.search(r'self\.voice = self\.voice or "(\w+)"', source).group
 check("TTS config defaults", [(code(r[0]), code(r[1])) for r in key_rows],
       [("voice", default_voice), ("binary", "unset"), ("duration_stretch", "unset")])
 g2p_rows = table("docs/g2p.md", "| Key | Default | Effect |")
-check("G2P config keys", {code(r[0]) for r in g2p_rows}, config_keys("MimicPhonemesPlugin"))
+check("G2P config keys and defaults", {(code(r[0]), code(r[1])) for r in g2p_rows},
+      {(key, "unset") for key in config_keys("MimicPhonemesPlugin")})
 
 # voice catalog, with the conditional trinity entry
 catalog, extra = {}, []
@@ -154,7 +153,7 @@ for page in pages:
         for node in ast.walk(ast.parse(body)):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 owner = owners.get(ast.unparse(node.func.value))
-                if not owner or node.func.attr in BASE_METHODS:
+                if not owner:
                     continue
                 if node.func.attr not in [n.name for n in classes[owner].body if isinstance(n, ast.FunctionDef)]:
                     errors.append(f"{page.name}: {owner} has no method {node.func.attr}")
@@ -180,8 +179,8 @@ check("phonetic spelling example", spelled, spellings.get(word))
 # container
 dockerfile = read("Dockerfile")
 server = read("docs/tts-server.md")
-check("container port", set(re.findall(r"-p (\d+):\d+", server)),
-      {re.search(r"^EXPOSE (\d+)", dockerfile, re.M).group(1)})
+port = re.search(r"^EXPOSE (\d+)", dockerfile, re.M).group(1)
+check("container port mapping", set(re.findall(r"-p (\d+):(\d+)", server)), {(port, port)})
 check("container default voice", re.search(r"The default is `(\w+)`", server).group(1),
       re.search(r"^ARG MIMIC_VOICE=(\w+)", dockerfile, re.M).group(1))
 check("compose tag", re.search(r"names the `(\w+)` tag", server).group(1),

@@ -21,9 +21,9 @@ The output is a WAV file. `-psdur` makes `mimic` print the phonemes of the sente
 
 ## SSML
 
-ovos-audio and ovos-tts-server remove all SSML tags before synthesis, because the plugin
-declares no supported tags. A direct call of `get_tts` gives your text to `mimic -ssml`
-without a change.
+ovos-audio removes all SSML tags from speech that it plays, because the plugin declares no
+supported tags. ovos-tts-server also removes them. A direct call of `get_tts` gives your text
+to `mimic -ssml` without a change.
 
 ## Phonetic spellings
 

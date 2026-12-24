@@ -29,8 +29,9 @@ docker build --build-arg MIMIC_VOICE=slt -t mimic-tts .
 docker run -p 9666:9666 mimic-tts
 ```
 
-The file `docker-compose.yml` names the `latest` tag of the image.
-To use a different image, change the `image` line.
+The file `docker-compose.yml` names the `latest` tag of the image. A build of `dev` does not
+get this tag. To run the image that is built from `dev`, change the `image` line to
+`ghcr.io/openvoiceos/ovos-tts-plugin-mimic:dev`.
 
 ## Requests
 
