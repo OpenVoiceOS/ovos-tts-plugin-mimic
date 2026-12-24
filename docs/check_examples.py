@@ -70,6 +70,12 @@ check("TTS config defaults", [(code(r[0]), code(r[1])) for r in key_rows],
 g2p_rows = table("docs/g2p.md", "| Key | Default | Effect |")
 check("G2P config keys and defaults", {(code(r[0]), code(r[1])) for r in g2p_rows},
       {(key, "unset") for key in config_keys("MimicPhonemesPlugin")})
+g2p_methods = {n.name: [a.arg for a in n.args.args[1:]]
+               for n in classes["MimicPhonemesPlugin"].body if isinstance(n, ast.FunctionDef)}
+for row in table("docs/g2p.md", "| Method | Result |"):
+    name, args = re.fullmatch(r"(\w+)\((.*)\)", code(row[0])).groups()
+    args = args.split(", ")
+    check(f"G2P method {name}", args, g2p_methods.get(name, [])[:len(args)])
 
 # voice catalog, with the conditional trinity entry
 catalog, extra = {}, []
@@ -181,10 +187,18 @@ dockerfile = read("Dockerfile")
 server = read("docs/tts-server.md")
 port = re.search(r"^EXPOSE (\d+)", dockerfile, re.M).group(1)
 check("container port mapping", set(re.findall(r"-p (\d+):(\d+)", server)), {(port, port)})
+check("curl port", set(re.findall(r"localhost:(\d+)", server)), {port})
 check("container default voice", re.search(r"The default is `(\w+)`", server).group(1),
       re.search(r"^ARG MIMIC_VOICE=(\w+)", dockerfile, re.M).group(1))
 check("compose tag", re.search(r"names the `(\w+)` tag", server).group(1),
       re.search(r"image: \S+:(\w+)", read("docker-compose.yml")).group(1))
+
+# relative links name files that exist
+for page in pages:
+    for target in re.findall(r"\]\((?!https?://|#)([^)#]+)", page.read_text(encoding="utf-8")):
+        if not (page.parent / target).exists():
+            errors.append(f"{page.name}: no file {target}")
+compared.append("relative links")
 
 print("compared:", "; ".join(compared))
 for error in errors:
