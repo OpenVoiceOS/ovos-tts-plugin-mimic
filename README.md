@@ -1,92 +1,80 @@
-## Description
+# ovos-tts-plugin-mimic
+<!-- agent-hint
+covers: what the plugin does, how to install it, the configuration keys and a Python example
+source: ovos_tts_plugin_mimic/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-This plugin connects [Mimic 1](https://github.com/MycroftAI/mimic1) to OpenVoiceOS through
-[OVOS Plugin Manager](https://github.com/OpenVoiceOS/ovos-plugin-manager). Mimic 1 is an
-offline, festvox-based text-to-speech engine. The plugin calls the local `mimic` binary and
-returns the synthesized audio to OVOS.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin gives your assistant a voice with
+[Mimic 1](https://github.com/MycroftAI/mimic1), an offline text-to-speech engine.
+The plugin runs the `mimic` program on your device. The voices that the package registers are English.
+The package also has a G2P plugin that makes mouth movements from text.
 
 ## Install
 
+The plugin needs the Python package and the `mimic` program.
+
 ```bash
-pip install ovos-tts-plugin-mimic
+uv pip install --prerelease=allow ovos-tts-plugin-mimic
 ```
 
-The plugin needs the `mimic` binary. [Compile it from source](https://github.com/MycroftAI/mycroft-core/blob/dev/scripts/install-mimic.sh),
-or install a prebuilt package from [forslund's repo](https://forslund.github.io/mycroft-desktop-repo/).
+The flag is necessary because release 0.3.0 requires `ovos-plugin-manager` below 1.0.0.
+The releases that accept `ovos-plugin-manager` 2.1.0 or later are prereleases.
+
+Run the command in the environment that runs OpenVoiceOS.
+Then get the [`mimic` program](docs/mimic-binary.md) and restart OpenVoiceOS.
 
 ## Configuration
 
-If `mimic` is on the system path, set only a voice:
+Select the plugin in `mycroft.conf`:
 
 ```json
+{
   "tts": {
     "module": "ovos-tts-plugin-mimic",
-    "ovos-tts-plugin-mimic": {
-      "voice": "ap"
-    }
+    "ovos-tts-plugin-mimic": {}
   }
+}
 ```
 
-### Advanced config
+Put these keys in the `ovos-tts-plugin-mimic` block. Each key is optional.
 
-A voice can be a URL, a file path, or one of the voices built into `mimic`. You can find
-compatible festvox voices on the [festvox flite voice page](http://www.festvox.org/flite/packed/flite-2.0/voices/).
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `voice` | `ap` | The voice that the plugin gives to `mimic -voice`. See [Voices](docs/voices.md). |
+| `binary` | unset | The path of the `mimic` program. When unset, the plugin [searches for it](docs/mimic-binary.md). |
+| `duration_stretch` | unset | The value of the mimic `duration_stretch` setting. When unset, the plugin does not set it. |
 
-Set the path to the `mimic` binary if it is not on the system path:
+## Example
 
-```json
-  "tts": {
-    "module": "ovos-tts-plugin-mimic",
-    "ovos-tts-plugin-mimic": {
-      "voice": "http://www.festvox.org/flite/packed/flite-2.0/voices/cmu_us_fem.flitevox",
-      "binary": "~/mimic1/mimic"
-    }
-  }
+This Python code writes one sentence to a WAV file. It needs the `mimic` program.
+
+```python
+from ovos_tts_plugin_mimic import MimicTTSPlugin
+
+tts = MimicTTSPlugin(config={"voice": "slt"})
+wav_file, phonemes = tts.get_tts("hello world", "hello.wav")
+visemes = tts.viseme(phonemes)
 ```
 
-Mycroft premium subscribers get a female voice called `trinity`. This voice is a
-precompiled `mimic` binary with the voice built in. The plugin detects this binary and
-uses it, but you can also set the path directly. For a subscriber, the voice binary is
-usually at `/opt/mycroft/voices/mimic_tn`:
+## Documentation
 
-```json
-  "tts": {
-    "module": "ovos-tts-plugin-mimic",
-    "ovos-tts-plugin-mimic": {
-      "voice": "trinity",
-      "binary": "/opt/mycroft/voices/mimic_tn"
-    }
-  }
-```
+| Page | What you get there |
+| :--- | :--- |
+| [The mimic program](docs/mimic-binary.md) | How the plugin finds `mimic`, and how to get it |
+| [Voices](docs/voices.md) | The voice list, the languages, custom voices and the Trinity voice |
+| [Synthesis](docs/synthesis.md) | What the plugin does with your text, and how to use it from Python |
+| [Mouth movements (G2P)](docs/g2p.md) | The `ovos-g2p-plugin-mimic` plugin |
+| [TTS server container](docs/tts-server.md) | The container image that serves Mimic over HTTP |
+| [OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/tts-plugins-reference/) | This plugin with the other TTS plugins |
 
-## Docker (ovos-tts-server)
+## Credits
 
-A container image runs the plugin as an [`ovos-tts-server`](https://github.com/OpenVoiceOS/ovos-tts-server)
-(ElevenLabs-compatible API). CI builds this image and pushes it to GHCR on every push to
-`dev` or `master`. The image compiles Mimic 1 from source with its bundled voices, so the
-container runs fully offline:
-
-```bash
-docker run -p 9666:9666 ghcr.io/openvoiceos/ovos-tts-plugin-mimic:latest
-curl "http://localhost:9666/synthesize/hello%20world?lang=en-US" --output hello.wav
-```
-
-The `MIMIC_VOICE` build arg sets the voice baked into the image. The default is `ap`
-(Alan Pope). The image also includes `slt`, `kal`, `awb`, and `rms` (all en-US). Rebuild
-the image to change the voice, for example:
-
-```bash
-docker build --build-arg MIMIC_VOICE=slt -t mimic-tts .
-```
-
-See the bundled `docker-compose.yml` for a ready-to-run example.
-
-## Related projects
-
-- [OpenVoiceOS/ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager) — the plugin framework this package extends
-- [OpenVoiceOS/ovos-tts-server](https://github.com/OpenVoiceOS/ovos-tts-server) — the HTTP server the Docker image runs
-- [MycroftAI/mimic1](https://github.com/MycroftAI/mimic1) — the text-to-speech engine this plugin wraps
+- [Mimic 1](https://github.com/MycroftAI/mimic1) by Mycroft AI is the speech engine.
+- `compile_mimic.sh` is copyright 2017 Mycroft AI Inc., under Apache-2.0.
 
 ## License
 
-Apache-2.0
+[Apache-2.0](LICENSE)
